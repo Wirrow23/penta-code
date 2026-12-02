@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ペンタコード">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>ペンタコード</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#121212);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#141414,#efefea);--sub:light-dark(#5d5d58,#a9a9a2);--line:light-dark(#d9d8d1,#34342f);--acc:#e8380d;--ok:light-dark(#16794a,#5fd197)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 0;max-width:720px;margin:0 auto}
+h1{font-size:26px;line-height:1.1;margin:0 0 10px;font-weight:900;display:flex;align-items:center;gap:10px}
+h1 svg{width:26px;height:26px;flex:none}
+h1 small{font-size:13px;color:var(--sub);font-weight:700}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.tabs a{padding:10px;min-height:44px;text-align:center;text-decoration:none;color:var(--sub);font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
+main{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+.view{display:none}.view.on{display:grid;gap:16px}
+.cam{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:3/4;display:grid;place-items:center}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .start{position:relative;z-index:2;display:grid;gap:8px;place-items:center;color:#fff;text-align:center;padding:20px}
+.cam .start[hidden]{display:none}
+.cam .frame{position:absolute;inset:14%;border:2px solid rgba(255,255,255,.55);border-radius:10px;pointer-events:none}
+.stage{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;place-items:center}
+.stage canvas{width:100%;max-width:420px;height:auto;image-rendering:pixelated;display:block}
+label.t{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+textarea{width:100%;min-height:96px;font:16px/1.5 inherit;font-family:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:48px;border:0;border-left:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;line-height:1.15}
+.seg button:first-child{border-left:0}
+.seg button small{display:block;font-size:13px;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.75}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stats div{background:var(--card);padding:10px 12px}
+.stats b{display:block;font-size:20px;white-space:nowrap}
+.stats span{font-size:13px;color:var(--sub)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-weight:700}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn[hidden]{display:none}
+.msg{font-size:14px;color:var(--sub);min-height:1.4em;margin:0}
+.msg.ok{color:var(--ok)}.msg.ng{color:var(--acc)}
+.file{display:block;text-align:center;border:1px dashed var(--line);border-radius:10px;padding:12px;color:var(--sub);font-size:14px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.result{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px}
+.result .txt{font-size:18px;font-weight:700;overflow-wrap:anywhere;white-space:pre-wrap;margin:2px 0 10px}
+.result a{color:var(--acc);font-weight:700}
+.note{font-size:13px;color:var(--sub);margin:0}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0H7.5L10 2.5V10H0Z" fill="currentColor"/><path d="M7.5 0L10 2.5" stroke="#e8380d" stroke-width="1.4"/></svg>ペンタコード<small>PTコード</small></h1>
+  <nav class="tabs"><a href="#read" id="t-read">読む</a><a href="#make" id="t-make">作る</a></nav>
+</header>
+<main>
+  <section class="view" id="v-read">
+    <div class="cam" id="cam">
+      <video id="video" playsinline muted></video>
+      <canvas id="ov"></canvas>
+      <div class="frame" hidden id="frame"></div>
+      <div class="start" id="startbox"><button class="btn p" id="start">カメラで読み取る</button><span class="note" style="color:#ccc">コードを枠の中に写すと自動で読み取ります</span></div>
+    </div>
+    <p class="msg" id="rmsg"></p>
+    <div class="result" id="res" hidden></div>
+    <label class="file"><input type="file" accept="image/*" id="photo">写真から読み取る</label>
+  </section>
+  <section class="view" id="v-make">
+    <div class="stage"><canvas id="cv" width="10" height="10"></canvas></div>
+    <div><label class="t" for="txt">入れる文字</label><textarea id="txt">https://example.com/plant/P-0123</textarea></div>
+    <div><label class="t">誤り訂正レベル</label><div class="seg" id="seg"></div></div>
+    <div class="stats" id="stats"></div>
+    <div class="row"><button class="btn p" id="save">画像を保存</button><button class="btn" id="selftest">読み取りテスト</button></div>
+    <p class="msg" id="mmsg"></p>
+    <p class="note">印刷は1マス0.5mm以上、周りに3マス分の白い余白を空けてください。</p>
+  </section>
+</main>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
